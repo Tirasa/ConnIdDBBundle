@@ -27,6 +27,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.List;
@@ -44,22 +47,35 @@ import org.junit.jupiter.api.Test;
 
 class ScriptedSQLConnectorTests {
 
-    private static final String TEST_SCRIPT =
-            """
-            import groovy.sql.Sql;
+    private static String TEST_SCRIPT;
+
+    private static String SEARCH_SCRIPT;
+
+    private static String JDBC_URL;
+
+    private static final String DB = "testdb";
+
+    static {
+        try {
+            Path testScript = Files.createTempFile("test-", ".groovy");
+            Files.writeString(testScript,
+                    """
+            import groovy.sql.Sql
         
-            log.info("Entering {0} Script", action);
-            def sql = new Sql(connection);
+            log.info("Entering {0} Script", action)
+            def sql = new Sql(connection)
                                               
-            sql.eachRow("select * from Users", { println it.uid} );
-            """;
+            sql.eachRow("select * from Users", { println it.uid} )
+            """);
+            TEST_SCRIPT = testScript.toAbsolutePath().toString();
 
-    private static final String SEARCH_SCRIPT =
-            """
-            import groovy.sql.Sql;
+            Path searchScript = Files.createTempFile("test-", ".groovy");
+            Files.writeString(searchScript,
+                    """
+            import groovy.sql.Sql
 
-            log.info("Entering {0} Script", action);
-            def sql = new Sql(connection);
+            log.info("Entering {0} Script", action)
+            def sql = new Sql(connection)
             def result = []
 
             sql.eachRow("select * from Users", { row ->
@@ -67,13 +83,12 @@ class ScriptedSQLConnectorTests {
             })
 
             return result
-            """;
+            """);
+            SEARCH_SCRIPT = searchScript.toAbsolutePath().toString();
+        } catch (IOException e) {
 
-    private static String JDBC_URL;
+        }
 
-    private static final String DB = "testdb";
-
-    static {
         try {
             EmbeddedPostgres pg = EmbeddedPostgres.builder().start();
             try (Connection conn = pg.getPostgresDatabase().getConnection()) {
@@ -104,8 +119,8 @@ class ScriptedSQLConnectorTests {
         conf.setJdbcUrlTemplate(JDBC_URL);
         conf.setUser(DB);
         conf.setPassword(new GuardedString(DB.toCharArray()));
-        conf.setTestScript(TEST_SCRIPT);
-        conf.setSearchScript(SEARCH_SCRIPT);
+        conf.setTestScriptFileName(TEST_SCRIPT);
+        conf.setSearchScriptFileName(SEARCH_SCRIPT);
         return conf;
     }
 
