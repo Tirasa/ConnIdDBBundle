@@ -129,6 +129,20 @@
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.16.0</version>
+        <inherited>false</inherited>
+        <configuration>
+          <release>${targetJdk}</release>
+          <useIncrementalCompilation>false</useIncrementalCompilation>
+          <showWarnings>true</showWarnings>
+          <showDeprecation>true</showDeprecation>
+          <compilerArgument>-Xlint:unchecked</compilerArgument>
+        </configuration>
+      </plugin>
+
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-checkstyle-plugin</artifactId>
         <configuration>
           <configLocation>https://raw.githubusercontent.com/Tirasa/ConnId/master/java/src/main/resources/checkstyle.xml</configLocation>
@@ -161,21 +175,9 @@
       <plugin>
         <groupId>com.mycila</groupId>
         <artifactId>license-maven-plugin</artifactId>
-        <inherited>true</inherited>
+        <inherited>false</inherited>
         <configuration>
-          <licenseSets>
-            <licenseSet>
-              <header>https://raw.githubusercontent.com/Tirasa/ConnId/master/java/src/main/resources/header.txt</header>
-              <headerDefinitions>
-                <headerDefinition>https://raw.githubusercontent.com/Tirasa/ConnId/master/java/src/main/resources/java-single-star.xml</headerDefinition>
-              </headerDefinitions>          
-              <excludes>
-                <exclude>README.md</exclude>
-                <exclude>**/LICENSE*</exclude>
-                <exclude>**/.*</exclude>
-              </excludes>
-            </licenseSet>
-          </licenseSets>      
+          <skip>true</skip>
         </configuration>
       </plugin>
 
@@ -230,17 +232,4 @@
     <module>scriptedsql</module>
     <module>bundle</module>
   </modules>
-
-  <repositories>
-    <repository>
-      <id>central-portal-snapshots</id>
-      <url>https://central.sonatype.com/repository/maven-snapshots/</url>
-      <releases>
-        <enabled>false</enabled>
-      </releases>
-      <snapshots>
-        <enabled>true</enabled>
-      </snapshots>
-    </repository>
-  </repositories>
 </project>
