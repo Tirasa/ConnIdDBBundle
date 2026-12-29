@@ -47,9 +47,11 @@ import org.junit.jupiter.api.Test;
 
 class ScriptedSQLConnectorTests {
 
-    private static String TEST_SCRIPT;
+    private static final String TEST_SCRIPT = "TestScript.groovy";
 
-    private static String SEARCH_SCRIPT;
+    private static final String SEARCH_SCRIPT = "SearchScript.groovy";
+
+    private static String SCRIPT_DIR;
 
     private static String JDBC_URL;
 
@@ -57,7 +59,10 @@ class ScriptedSQLConnectorTests {
 
     static {
         try {
-            Path testScript = Files.createTempFile("test-", ".groovy");
+            Path scriptDir = Files.createTempDirectory("scriptedsql-");
+            SCRIPT_DIR = scriptDir.toAbsolutePath().toString();
+
+            Path testScript = scriptDir.resolve(TEST_SCRIPT);
             Files.writeString(testScript,
                     """
             import groovy.sql.Sql
@@ -67,9 +72,8 @@ class ScriptedSQLConnectorTests {
                                               
             sql.eachRow("select * from Users", { println it.uid} )
             """);
-            TEST_SCRIPT = testScript.toAbsolutePath().toString();
 
-            Path searchScript = Files.createTempFile("test-", ".groovy");
+            Path searchScript = scriptDir.resolve(SEARCH_SCRIPT);
             Files.writeString(searchScript,
                     """
             import groovy.sql.Sql
@@ -84,7 +88,6 @@ class ScriptedSQLConnectorTests {
 
             return result
             """);
-            SEARCH_SCRIPT = searchScript.toAbsolutePath().toString();
         } catch (IOException e) {
 
         }
@@ -119,6 +122,7 @@ class ScriptedSQLConnectorTests {
         conf.setJdbcUrlTemplate(JDBC_URL);
         conf.setUser(DB);
         conf.setPassword(new GuardedString(DB.toCharArray()));
+        conf.setScriptDirectory(SCRIPT_DIR);
         conf.setTestScriptFileName(TEST_SCRIPT);
         conf.setSearchScriptFileName(SEARCH_SCRIPT);
         return conf;

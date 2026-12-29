@@ -424,7 +424,7 @@ public abstract class DatabaseTableTestBase {
         final Set<Attribute> expected = getCreateAttributeSet(cfg);
         // create modified attribute set
         final Map<String, Attribute> chMap = new HashMap<>(AttributeUtil.toMap(expected));
-        chMap.put(FIRSTNAME, AttributeBuilder.build(FIRSTNAME, (String) null));
+        chMap.put(FIRSTNAME, AttributeBuilder.build(FIRSTNAME));
         final Set<Attribute> changeSet = CollectionUtil.newSet(chMap.values());
         assertThrows(ConnectorException.class, () -> c.create(ObjectClass.ACCOUNT, changeSet, null));
     }
@@ -449,9 +449,8 @@ public abstract class DatabaseTableTestBase {
             // create modified attribute set
             final Map<String, Attribute> chMap = new HashMap<>(
                     AttributeUtil.toMap(expected));
-            chMap.put(FIRSTNAME,
-                    AttributeBuilder.build(FIRSTNAME, (String) null));
-            chMap.put(LASTNAME, AttributeBuilder.build(LASTNAME, (String) null));
+            chMap.put(FIRSTNAME, AttributeBuilder.build(FIRSTNAME));
+            chMap.put(LASTNAME, AttributeBuilder.build(LASTNAME));
             final Set<Attribute> changeSet = CollectionUtil.newSet(
                     chMap.values());
             Uid uid = c.create(ObjectClass.ACCOUNT, changeSet, null);
@@ -631,7 +630,7 @@ public abstract class DatabaseTableTestBase {
         assertEquals(1, list.size());
         // create updated connector object
         Map<String, Attribute> chMap = new HashMap<String, Attribute>(AttributeUtil.toMap(expected));
-        chMap.put(SALARY, AttributeBuilder.build(SALARY, (Integer) null));
+        chMap.put(SALARY, AttributeBuilder.build(SALARY));
         // do the update
         final Set<Attribute> changeSet = CollectionUtil.newSet(chMap.values());
         conn.update(ObjectClass.ACCOUNT, uid, changeSet, null);
